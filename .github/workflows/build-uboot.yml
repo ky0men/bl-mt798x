@@ -14,19 +14,33 @@ on:
       multi_layout:
         description: 'MULTI_LAYOUT 1'
         required: true
-        default: '0'
+        default: '1'
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler qemu-user-static
+          sudo apt-get update --fix-missing
+          sudo apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu \
+            build-essential \
+            flex \
+            bison \
+            libssl-dev \
+            device-tree-compiler \
+            qemu-user-static \
+            python3 \
+            python3-dev \
+            swig \
+            libncurses-dev \
+            bc \
+            wget \
+            git
 
       - name: Build ATF and U-Boot
         run: |
@@ -34,7 +48,7 @@ jobs:
           SOC=${{ github.event.inputs.soc }} BOARD=${{ github.event.inputs.board }} MULTI_LAYOUT=${{ github.event.inputs.multi_layout }} ./build.sh
 
       - name: Upload built files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ${{ github.event.inputs.soc }}-${{ github.event.inputs.board }}-uboot
           path: |
