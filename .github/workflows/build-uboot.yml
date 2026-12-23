@@ -1,0 +1,45 @@
+name: Build MT798x ATF & U-Boot
+
+on:
+  workflow_dispatch:
+    inputs:
+      soc:
+        description: 'SOC mt7981'
+        required: true
+        default: 'mt7981'
+      board:
+        description: 'cmcc_rax3000m'
+        required: true
+        default: 'cmcc_rax3000m'
+      multi_layout:
+        description: 'MULTI_LAYOUT 1'
+        required: true
+        default: '0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler qemu-user-static
+
+      - name: Build ATF and U-Boot
+        run: |
+          chmod +x build.sh
+          SOC=${{ github.event.inputs.soc }} BOARD=${{ github.event.inputs.board }} MULTI_LAYOUT=${{ github.event.inputs.multi_layout }} ./build.sh
+
+      - name: Upload built files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.inputs.soc }}-${{ github.event.inputs.board }}-uboot
+          path: |
+            output/*
+            *.bin
+            *.fip
+            *.img
+          if-no-files-found: warn
